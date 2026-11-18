@@ -200,7 +200,8 @@ which already ships ansible-core, ansible-lint and molecule.
 
 Every project in `~/code/projects` consumes the shared system at exact pins
 (1.0.2 line for the pre-Terraform stacks, 1.0.7 for the Terraform/Cloud
-stacks), with a committed `devcontainer-lock.json`. `k8s-tools` options
+stacks, 1.0.9 for the refreshed `finscribe` Go stack), with a committed
+`devcontainer-lock.json`. `k8s-tools` options
 are the single override point for per-cluster CLI divergence.
 
 | Project | Image / base | Feature ref / options |
@@ -215,7 +216,7 @@ are the single override point for per-cluster CLI divergence.
 | `terraform-modules/terraform-google-*`, `terraform-modules/terraform-proxmox-virtual_machine` | `mcr.microsoft.com/devcontainers/base:ubuntu` | `common:1.0.7`, `terraform-tools:1.0.7` (thin configs + `safe.directory`). `terraform-google-identity` has no local `.git` — archive-or-migrate decision pending, and gets no `postCreateCommand`. |
 | `proxmox_vm_{graylog,postgresql,tailscale}_server`, `proxmox_vm_template` | `mcr.microsoft.com/devcontainers/base:ubuntu` | `common:1.0.7`, `terraform-tools:1.0.7`; bpg/proxmox credentials via `${localEnv:PM_API_URL,PM_API_TOKEN_ID,PM_API_TOKEN_SECRET}` — never baked. These roots commit `terraform.tfvars`/`tfstate` with live API tokens and `insecure = true`: rotate, gitignore, move state to a backend. |
 | `google-cloud-foundations` | `mcr.microsoft.com/devcontainers/base:ubuntu` | `common:1.0.7`, `terraform-tools:1.0.7`, `cloud-tools:1.0.7` (az/pwsh `none`); `~/.config/gcloud` mounted **read-only** for ADC (gcloud logs a write warning — harmless). A real `init`/`plan` against the GCS backend needs the user's `gcloud` re-auth; `init -backend=false` + `validate` are credential-free. |
-| `finscribe` | `go:1.0.7` | `common:1.0.7`, `docker-tools:1.0.7` + same-path workspace bind (DooD: `docker build`/`compose` run on the host daemon). |
+| `finscribe` | `go:1.0.9` | `common:1.0.9`, `docker-tools:1.0.9`, `browser-tools:1.0.9` (first browser-tools consumer) + same-path workspace bind (DooD: `docker build`/`compose` run on the host daemon). |
 
 Library repos are grouped under `~/code/projects/terraform-modules/` and
 `~/code/projects/ansible-collections/`, mirroring the GitLab namespaces;
@@ -240,7 +241,11 @@ three `google-cloud-foundations` roots; `terraform-google-workload-identities`
 declares the reserved name `variable "provider"` (init fails); docs output
 drift where `.docs/.terraform-docs.yml` exists. `templates/cloud` pins
 verified through the published 1.0.7 refs (aws 2.40.3, az 2.92.0, pwsh 7.7.0,
-gcloud alpha 2026.11.06).
+gcloud alpha 2026.11.06). Browser-tools smoke (`finscribe`, 1.0.9,
+macOS/Docker Desktop, as `vscode`): pinned Chrome 158.0.8127.36 present,
+Playwright-core 1.57 `channel: "chrome"` (Kilo's exact launch path, default
+`sandbox: false`) navigated `https://example.com` + a local page and wrote
+PNG screenshots with no sandbox or `/dev/shm` errors.
 
 ## Onboarding a new project
 
