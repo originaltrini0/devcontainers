@@ -24,27 +24,38 @@
     "SSH_AUTH_SOCK": "/run/host-services/ssh-auth.sock"
   },
   // Bind-mount host config dirs so cluster access works inside the container.
-  // Every mount source must already exist on the host — Docker fails the whole
-  // container if one is missing. Talos config lives in ~/.config/talos (see
-  // TALOSCONFIG above).
+  // Docker fails the whole container if a bind source is missing on the host,
+  // so the kube/talos/token dirs below are created by initializeCommand.
+  // Talos config lives in ~/.config/talos (see TALOSCONFIG above).
   "mounts": [
-    "source=${localEnv:HOME}/.kube,target=/home/vscode/.kube,type=bind,consistency=cached",
-    "source=${localEnv:HOME}/.config/talos,target=/home/vscode/.config/talos,type=bind,consistency=cached",
+    "source=${localEnv:HOME}/.kube,target=/home/vscode/.kube,type=bind",
+    "source=${localEnv:HOME}/.config/talos,target=/home/vscode/.config/talos,type=bind",
     // Only needed when the age key lives outside the workspace:
     // "source=${localEnv:HOME}/.config/sops/age/keys.txt,target=/home/vscode/.config/sops/age/keys.txt,type=bind,readonly",
     // Kilo Code configuration
     "source=${localEnv:HOME}/.config/kilo,target=/home/vscode/.config/kilo,type=bind,readonly",
-    "source=${localEnv:HOME}/.local/share/kilo,target=/home/vscode/.local/share/kilo,type=bind,consistency=cached",
+    // Kilo's data dir (kilo.db WAL, memory) lives in a named volume: SQLite
+    // corrupts on virtiofs binds, and the volume survives rebuilds.
+    "source=${localWorkspaceFolderBasename}-kilo-data,target=/home/vscode/.local/share/kilo,type=volume",
     // Host SSH agent + config/known_hosts. sk-* keys live on the YubiKey, so only
     // the agent socket can sign; the .ssh mount provides ssh config only.
     "source=/run/host-services/ssh-auth.sock,target=/run/host-services/ssh-auth.sock,type=bind",
     "source=${localEnv:HOME}/.ssh,target=/home/vscode/.ssh,type=bind,readonly",
-    // gh/glab API tokens (glab/gh auth login) persist across container rebuilds.
-    "source=${localEnv:HOME}/.config/gh,target=/home/vscode/.config/gh,type=bind,consistency=cached",
-    "source=${localEnv:HOME}/.config/glab-cli,target=/home/vscode/.config/glab-cli,type=bind,consistency=cached"
+    // gh/glab API tokens (glab/gh auth login) persist across rebuilds. They
+    // are written container-side, so no consistency=cached: that mode makes
+    // the host's cache authoritative and shows the container stale tokens.
+    "source=${localEnv:HOME}/.config/gh,target=/home/vscode/.config/gh,type=bind",
+    "source=${localEnv:HOME}/.config/glab-cli,target=/home/vscode/.config/glab-cli,type=bind"
   ],
+  // Runs host-side before container create; keeps every bind source present.
+  "initializeCommand": "mkdir -p ${localEnv:HOME}/.kube ${localEnv:HOME}/.config/talos ${localEnv:HOME}/.config/gh ${localEnv:HOME}/.config/glab-cli",
+  // Docker creates bind-mount parents (.local, .local/share) and the
+  // .local/share/kilo volume root as root, so the Kilo CLI cannot create its
+  // sibling state dir (.local/state). Take them back before it runs; no
+  // chown -R so the volume's contents stay put.
+  "postCreateCommand": "sudo mkdir -p /home/vscode/.local/state && sudo chown vscode:vscode /home/vscode/.local /home/vscode/.local/share /home/vscode/.local/share/kilo /home/vscode/.local/state",
   // Project-owned: add `git config --global --add safe.directory
-  // /workspaces/<project>` as postCreateCommand when needed.
+  // /workspaces/<project>` to postCreateCommand when needed.
   "customizations": {
     "vscode": {
       "extensions": [
