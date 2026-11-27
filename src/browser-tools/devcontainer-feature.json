@@ -1,14 +1,14 @@
 {
   "id": "browser-tools",
-  "version": "1.0.9",
-  "name": "Browser tools (pinned Chrome)",
-  "description": "Pinned Google Chrome from Google's signed apt repo for Kilo Code browser automation: Kilo's Playwright backend launches the system Chrome channel (/opt/google/chrome/chrome), so the pin is independent of Kilo's bundled Playwright revision. Chrome plus its library deps is a few hundred MB; installs the deps Playwright's own Chromium fallback needs too. Debian/Ubuntu only (fails closed on Fedora). Headless needs no container flags, but default launches run with Chrome's sandbox disabled (Playwright chromiumSandbox default): a exploited page has the container user's full access. For the real sandbox add --cap-add=SYS_ADMIN; it is not enabled by default.",
+  "version": "1.0.10",
+  "name": "Browser tools (Chrome)",
+  "description": "Google Chrome from Google's signed apt repo for Kilo Code browser automation, resolved to the current stable at build time by default (chrome: 'latest'), so repo rollovers no longer break builds; an exact four-part pin still fails closed if Google has pulled it. Kilo's Playwright backend launches the system Chrome channel (/opt/google/chrome/chrome). Chrome plus its library deps is a few hundred MB; installs the deps Playwright's own Chromium fallback needs too. Debian/Ubuntu only (fails closed on Fedora). Headless needs no container flags, but default launches run with Chrome's sandbox disabled (Playwright chromiumSandbox default): a exploited page has the container user's full access. For the real sandbox add --cap-add=SYS_ADMIN; it is not enabled by default.",
   "options": {
     "chrome": {
       "type": "string",
-      "proposals": ["158.0.8127.36-1", "none"],
-      "default": "158.0.8127.36-1",
-      "description": "google-chrome-stable apt version (exact four-part pin from Google's signed repo; no release feed to track, so pin updates are manual, like gcloud). 'none' skips the install."
+      "proposals": ["latest", "none"],
+      "default": "latest",
+      "description": "'latest' (default) installs the current google-chrome-stable from Google's signed apt repo, resolved at build time — no manual bump as Google rolls stable. An exact four-part pin (e.g. '158.0.8127.88-1') freezes the build and fails closed if Google has dropped that build from the repo. 'none' skips the install."
     }
   },
   "installsAfter": [

@@ -26,7 +26,7 @@ Dockerfiles.
    tflint, terraform-docs, terraform-ls, trivy, pre-commit) and `cloud-tools`
    (gcloud, aws, az, pwsh) and `docker-tools` (pinned Docker CLI/compose/buildx
    on the host daemon, opt-in — see *Docker model*) and `browser-tools`
-   (pinned Google Chrome for Kilo browser automation, opt-in, Debian/Ubuntu
+   (auto-resolved Google Chrome for Kilo browser automation, opt-in, Debian/Ubuntu
    only — see *Browser tools*). Each stack feature
    is the sole owner of its CLI version pins — there is no baked image baseline
    to drift from. `flavor: "tofu"` must pin its own `version` — the default
@@ -132,21 +132,25 @@ Experimental, not supported: the spec says feature `mounts` may reference only
 
 Kilo Code's browser backend launches **system Chrome** first — Playwright
 `channel: "chrome"`, discovering `/opt/google/chrome/chrome`; "Use system
-Chrome" is on by default. The `browser-tools` feature installs a pinned
+Chrome" is on by default. The `browser-tools` feature installs
 `google-chrome-stable` from Google's **signed apt repo** (keyring under
-`/etc/apt/keyrings`, primary fingerprint pinned), so the pin is independent of
-Kilo's bundled `playwright-core` revision. Projects that use browser
-automation opt in with one line in `devcontainer.json` features:
+`/etc/apt/keyrings`, primary fingerprint pinned), resolving the current stable
+at build time by default, so the install is independent of Kilo's bundled
+`playwright-core` revision and needs no version chasing as Google rolls
+stable. Projects that use browser automation opt in with one line in
+`devcontainer.json` features:
 
 ```jsonc
-"ghcr.io/originaltrini0/devcontainers/browser-tools:1.0.9": {}
+"ghcr.io/originaltrini0/devcontainers/browser-tools:1.0.10": {}
 ```
 
-- **Only option: `chrome`** — the exact four-part deb version (e.g.
-  `158.0.8127.36-1`) or `none` to skip the install entirely. No `latest`: if
-  the pin vanishes from Google's repo the build **fails closed**. Chrome has
-  no releases feed, so the pin is bumped manually like `gcloud`
-  (`GoogleChromeManual` in `renovate.json` is a disabled tracking entry).
+- **Only option: `chrome`** — `latest` (default) installs whatever
+  `google-chrome-stable` the repo carries at build time (Google's apt repo
+  keeps only the live build per channel, so image builds are intentionally not
+  byte-reproducible — the trade for zero bump PRs across Chrome's ~4-week
+  stable cadence). An exact four-part deb version (e.g. `158.0.8127.88-1`)
+  freezes the build and **fails closed** if Google has dropped that build from
+  the repo. `none` skips the install entirely.
 - **Sandbox.** Default headless launches need **no container flags**:
   Playwright/Kilo default to `chromiumSandbox: false`, which is why the
   feature ships no `securityOpt` or `runArgs` — but it also means an exploited
@@ -176,14 +180,14 @@ automation opt in with one line in `devcontainer.json` features:
 
 | Stack | Image / base | Features (defaults) |
 |-------|--------------|---------------------|
-| Python | `ghcr.io/originaltrini0/devcontainers/python:1.0.9` | `ghcr.io/originaltrini0/devcontainers/common:1.0.9` — gh 2.104.0, glab 1.130.0, node 26.13.1; image: uv 0.13.8, ruff 0.17.5, pytest 9.2.0 |
-| Go | `ghcr.io/originaltrini0/devcontainers/go:1.0.9` | `ghcr.io/originaltrini0/devcontainers/common:1.0.9`; image: gopls v0.24.0, dlv v1.27.2, staticcheck v0.8.2, gofumpt v0.12.0, goimports v0.52.0, govulncheck v1.9.0, gotest v0.0.7, air v1.67.4, golangci-lint 2.15.0 |
-| Kubernetes | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.9`, `ghcr.io/originaltrini0/devcontainers/k8s-tools:1.0.9` — kubectl 1.35.2, talosctl 1.13.2, flux 2.10.0, helm 3.22.1, kustomize 5.8.3, sops 3.13.3, age 1.3.2, cilium 0.20.3, yq v4.54.3, step `none` (opt-in) |
-| Ansible | `ghcr.io/ansible/community-ansible-dev-tools:v26.4.4` | `ghcr.io/originaltrini0/devcontainers/common:1.0.9` |
-| Terraform / OpenTofu | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.9`, `ghcr.io/originaltrini0/devcontainers/terraform-tools:1.0.9` — flavor `terraform` v1.17.2 (alt: `tofu` 1.13.9), tflint 0.66.0, terraform-docs 0.25.1, terraform-ls 0.39.1, trivy 0.76.2, pre-commit 4.7.0. |
-| Cloud CLI | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.9`, `ghcr.io/originaltrini0/devcontainers/cloud-tools:1.0.9` — aws 2.40.3, az 2.92.0, pwsh 7.7.0, gcloud 593.0.0 (apt soft-match, manual pin — no releases feed). Composable with any stack; compose with `terraform-tools` for cloud infra roots. Mount cloud credentials read-only or use container-local config dirs — never a read-write host cloud config. |
-| Docker (opt-in) | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.9`, `ghcr.io/originaltrini0/devcontainers/docker-tools:1.0.9` — docker 29.10.0 (static client, manual pin — tgz has no upstream checksum), compose 5.8.0, buildx 0.39.0. Self-mounts the host socket (DooD); see *Docker model*. Publishes with the next release tag. |
-| Browser (opt-in) | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/browser-tools:1.0.9` — google-chrome-stable 158.0.8127.36-1 (four-part apt pin from Google's signed repo, manual bump — no releases feed; `none` skips). Debian/Ubuntu only; see *Browser tools*. Publishes with the next release tag. |
+| Python | `ghcr.io/originaltrini0/devcontainers/python:1.0.10` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10` — gh 2.104.0, glab 1.130.0, node 26.13.1; image: uv 0.13.8, ruff 0.17.5, pytest 9.2.0 |
+| Go | `ghcr.io/originaltrini0/devcontainers/go:1.0.10` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`; image: gopls v0.24.0, dlv v1.27.2, staticcheck v0.8.2, gofumpt v0.12.0, goimports v0.52.0, govulncheck v1.9.0, gotest v0.0.7, air v1.67.4, golangci-lint 2.15.0 |
+| Kubernetes | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`, `ghcr.io/originaltrini0/devcontainers/k8s-tools:1.0.10` — kubectl 1.35.2, talosctl 1.13.2, flux 2.10.0, helm 3.22.1, kustomize 5.8.3, sops 3.13.3, age 1.3.2, cilium 0.20.3, yq v4.54.3, step `none` (opt-in) |
+| Ansible | `ghcr.io/ansible/community-ansible-dev-tools:v26.4.4` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10` |
+| Terraform / OpenTofu | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`, `ghcr.io/originaltrini0/devcontainers/terraform-tools:1.0.10` — flavor `terraform` v1.17.2 (alt: `tofu` 1.13.9), tflint 0.66.0, terraform-docs 0.25.1, terraform-ls 0.39.1, trivy 0.76.2, pre-commit 4.7.0. |
+| Cloud CLI | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`, `ghcr.io/originaltrini0/devcontainers/cloud-tools:1.0.10` — aws 2.40.3, az 2.92.0, pwsh 7.7.0, gcloud 593.0.0 (apt soft-match, manual pin — no releases feed). Composable with any stack; compose with `terraform-tools` for cloud infra roots. Mount cloud credentials read-only or use container-local config dirs — never a read-write host cloud config. |
+| Docker (opt-in) | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`, `ghcr.io/originaltrini0/devcontainers/docker-tools:1.0.10` — docker 29.10.0 (static client, manual pin — tgz has no upstream checksum), compose 5.8.0, buildx 0.39.0. Self-mounts the host socket (DooD); see *Docker model*. Publishes with the next release tag. |
+| Browser (opt-in) | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/browser-tools:1.0.10` — google-chrome-stable `latest` (current stable resolved from Google's signed apt repo at build time; exact four-part pin optional, fails closed when pulled; `none` skips). Debian/Ubuntu only; see *Browser tools*. Publishes with the next release tag. |
 
 `1.0.1`/`1.0.2` changed no Dockerfiles: the images are content-identical to
 the multi-arch `v1.0.0` CI release (the `1.0.2` tags alias its manifest
@@ -309,11 +313,13 @@ PNG screenshots with no sandbox or `/dev/shm` errors.
 - If Renovate misses a pin: edit the canonical script and feature-option
   default together in one PR, then `sync-features.sh`.
 - Manual-bump exceptions (no Renovate automation): `install-cloud-tools.sh`
-  gcloud and `install-browser-tools.sh` Chrome are apt-only with no releases
-  feed — four-part pins, kept in sync with the `src/<feature>` option default
-  by hand; their Renovate regex managers (`GoogleCloudSdkManual`,
-  `GoogleChromeManual`) stay disabled for tracking. `install-docker-tools.sh`
-  is likewise manual (static tgz, no upstream checksum).
+  gcloud is apt-only with no releases feed — four-part pin, kept in sync with
+  the `src/<feature>` option default by hand; its Renovate regex manager
+  (`GoogleCloudSdkManual`) stays disabled for tracking.
+  `install-docker-tools.sh` is likewise manual (static tgz, no upstream
+  checksum). Chrome is **not** a manual pin: `install-browser-tools.sh`
+  resolves the current `google-chrome-stable` from Google's signed apt repo at
+  build time (`chrome: "latest"` default), so stable rollovers need no bump PR.
 - Merging to `main` triggers CI (build + feature tests) but publishes
   nothing; a bump is usable by projects only after a release:
   `scripts/bump-version.sh X.Y.Z`, commit, tag `vX.Y.Z`, push tag (see

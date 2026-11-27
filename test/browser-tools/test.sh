@@ -3,7 +3,7 @@ set -e
 
 source dev-container-features-test-lib
 
-CHROME_VERSION="${CHROME:-158.0.8127.36-1}"
+CHROME_VERSION="${CHROME:-latest}"
 
 # Here-string match, never a pipe: `cmd | grep -q` races SIGPIPE against the
 # writer under pipefail (buildx exit 141).
@@ -11,9 +11,16 @@ CHROME_VERSION="${CHROME:-158.0.8127.36-1}"
 if [ "${CHROME_VERSION}" = "none" ]; then
   check "chrome skipped when none" bash -c "! command -v google-chrome"
 else
-  # apt pin carries the -N release suffix; `--version` reports it stripped.
-  want="${CHROME_VERSION%-*}"
-  check "chrome is pinned" bash -c "grep -qF 'Google Chrome ${want}' <<< \"\$(google-chrome --version 2>&1)\""
+  if [ "${CHROME_VERSION}" = "latest" ]; then
+    # Auto-resolved default: exact version is whatever the repo carried at
+    # build time, so assert the binary is a well-formed four-part stable
+    # rather than a frozen string (a frozen string re-breaks every rollover).
+    check "chrome installed (auto-resolved)" bash -c "grep -qE 'Google Chrome [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' <<< \"\$(google-chrome --version 2>&1)\""
+  else
+    # apt pin carries the -N release suffix; `--version` reports it stripped.
+    want="${CHROME_VERSION%-*}"
+    check "chrome is pinned" bash -c "grep -qF 'Google Chrome ${want}' <<< \"\$(google-chrome --version 2>&1)\""
+  fi
   # --headless/--disable-dev-shm-usage match the installer's render check;
   # --no-sandbox mirrors the Playwright/Kilo default launch and is required
   # when the harness runs the check as root. The token page rules out

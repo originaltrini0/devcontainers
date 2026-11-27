@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Pinned Google Chrome for Kilo Code browser automation. Kilo's Playwright
+# Google Chrome for Kilo Code browser automation, resolved to the current
+# stable from Google's apt repo at build time by default (chrome: "latest");
+# an exact four-part pin overrides, and the build fails closed if Google has
+# pulled that pin from the repo. Kilo's Playwright
 # backend launches channel "chrome", which discovers /opt/google/chrome/chrome
 # (system Chrome first, then Edge, then the Playwright-downloaded Chromium), so
 # a pinned google-chrome-stable is version-independent of Kilo's bundled
@@ -11,15 +14,17 @@
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-CHROME_VERSION="$(option_value "${OPTIONS:-}" chrome "${CHROME_VERSION:-158.0.8127.36-1}")"
+CHROME_VERSION="$(option_value "${OPTIONS:-}" chrome "${CHROME_VERSION:-latest}")"
 
 if [ "$CHROME_VERSION" = "none" ]; then
   exit 0
 fi
 
-# The pin is interpolated into an apt version selector; allow only the shape
-# Google publishes (NNN.N.NNNN.NN-1) — never shell metacharacters.
+# The value is interpolated into an apt version selector; allow the literal
+# "latest" (resolved from the repo below) or only the shape Google publishes
+# (NNN.N.NNNN.NN-1) — never shell metacharacters.
 case "$CHROME_VERSION" in
+  latest) ;;
   *[!0-9.-]*)
     echo "install-browser-tools.sh: invalid chrome pin: $CHROME_VERSION" >&2
     exit 1
@@ -58,10 +63,25 @@ trap - EXIT
 echo "deb [arch=amd64,arm64 signed-by=$keyring] https://dl.google.com/linux/chrome/deb/ stable main" \
   > /etc/apt/sources.list.d/google-chrome.list
 apt-get update -qq
-# Exact apt version only: a pin Google has pulled from the repo fails here
-# rather than silently installing "latest" (same fail-closed policy as gcloud).
-# The pin governs the image build only — the repo stays enabled for updates,
-# so an in-container `apt upgrade` drifts Chrome off the pin by design.
+# "latest" resolves the repo's current stable at build time. Google's apt
+# repo carries only the live build per channel, so image builds are not
+# byte-reproducible by design — the accepted trade for dropping the manual
+# bump-per-rollover churn (Chrome ships a stable every ~4 weeks, and older
+# builds vanish from the index, which is what broke pinned builds before).
+if [ "$CHROME_VERSION" = "latest" ]; then
+  CHROME_VERSION="$(apt-cache policy google-chrome-stable \
+    | awk '/^[[:space:]]*Candidate:/ { print $2 }')"
+fi
+if ! [[ "$CHROME_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]]; then
+  echo "install-browser-tools.sh: unresolved/invalid chrome version from apt repo: $CHROME_VERSION" >&2
+  exit 1
+fi
+# Install the exact (possibly just-resolved) version so a repo refresh between
+# resolve and install can't race in a different build; an explicit pin Google
+# has pulled from the repo still fails here rather than silently installing
+# current (fail-closed policy preserved for pin users). The repo stays
+# enabled afterwards, so an in-container `apt upgrade` drifts Chrome off the
+# build-time version by design.
 DEBIAN_FRONTEND=noninteractive apt-get install -yqq --no-install-recommends \
   "google-chrome-stable=${CHROME_VERSION}"
 apt-get clean
