@@ -161,7 +161,7 @@ automation opt in with one line in `devcontainer.json` features:
   `--shm-size=2g` instead.
 - **"Use system Chrome" disabled in Kilo:** the backend downloads its own
   pinned Chromium into the Kilo data dir
-  (`~/.local/share/kilo`, already bind-mounted read-write in the templates),
+  (`~/.local/share/kilo`, the per-project named volume in the templates),
   and the Chrome install supplies the system libraries that download needs.
   With `chrome: "none"` neither the binary nor those libraries are installed,
   so the fallback only works on a base that already carries them — keep the
@@ -264,14 +264,20 @@ PNG screenshots with no sandbox or `/dev/shm` errors.
    `docker manifest inspect ghcr.io/originaltrini0/devcontainers/<image>:<X.Y.Z>`
 4. **Per-cluster Kubernetes CLI divergence** goes only in `k8s-tools`
    feature options — never a custom image or hand-pinned binaries.
-5. **Project glue** lives in the project config: host mounts (kilo
-   config/share dirs, `/run/host-services/ssh-auth.sock`, `~/.ssh`,
-   `~/.config/gh`, `~/.config/glab-cli`), `remoteUser: vscode`,
+5. **Project glue** lives in the project config: host mounts (kilo config
+   bind, the per-project Kilo data **volume** `${localWorkspaceFolderBasename}-kilo-data`
+   — never a bind: SQLite in `~/.local/share/kilo` corrupts on virtiofs —
+   `/run/host-services/ssh-auth.sock`, `~/.ssh`, `~/.config/gh`,
+   `~/.config/glab-cli`), `remoteUser: vscode`,
    `containerEnv.SSH_AUTH_SOCK`, VS Code extensions/settings, and for
    host-mounted workspaces a `postCreateCommand` running
    `git config --global --add safe.directory /workspaces/<project>`
    (missed in `finscribe`). Every bind-mount source must already exist on
-   the host, or Docker fails the container.
+   the host or Docker fails the container — the templates'
+   `initializeCommand` `mkdir -p`s the token dirs to guarantee this. Do
+   not add `consistency=cached` to dirs the container writes (it makes the
+   host's cache authoritative, showing the container stale data); the
+   default `consistent` is correct for two-way-shared dirs.
 6. **Commit `devcontainer-lock.json`** alongside `devcontainer.json` (the
    Migrated-projects contract). `devcontainer` CLI v0.90.0 has no `lock`
    subcommand: the lockfile is generated on first `devcontainer up`,
