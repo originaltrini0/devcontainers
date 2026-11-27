@@ -15,7 +15,8 @@ cd "$ROOT"
 FEATURE_NAMES="$(ls src | tr '\n' '|' | sed 's/|$//')"
 # Matches ghcr.io/originaltrini0/devcontainers/<name>:<X.Y.Z> in any file.
 REF_RE="(ghcr\.io/originaltrini0/devcontainers/(${FEATURE_NAMES}|python|go):)[0-9]+\.[0-9]+\.[0-9]+"
-VER_RE='^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$'
+# POSIX ERE only: macOS regcomp has no GNU \d, and `=~` uses it on macOS.
+VER_RE='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 
 check() {
   local version='' fail=0 v
