@@ -46,9 +46,10 @@
   "initializeCommand": "mkdir -p ${localEnv:HOME}/.config/gh ${localEnv:HOME}/.config/glab-cli",
   // Docker creates bind-mount parents (.local, .local/share) and the
   // .local/share/kilo volume root as root, so the Kilo CLI cannot create its
-  // sibling state dir (.local/state). Take them back before it runs; no
+  // sibling state dir (.local/state). Create and take back the whole chain --
+  // CI smoke strips the mounts, so the parents may be absent entirely. No
   // chown -R so the volume's contents stay put.
-  "postCreateCommand": "sudo mkdir -p /home/vscode/.local/state && sudo chown vscode:vscode /home/vscode/.local /home/vscode/.local/share /home/vscode/.local/share/kilo /home/vscode/.local/state",
+  "postCreateCommand": "sudo mkdir -p /home/vscode/.local/share/kilo /home/vscode/.local/state && sudo chown vscode:vscode /home/vscode/.local /home/vscode/.local/share /home/vscode/.local/share/kilo /home/vscode/.local/state",
   // Project-owned: add `git config --global --add safe.directory
   // /workspaces/<project>` to postCreateCommand when needed.
   "customizations": {
