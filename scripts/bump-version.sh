@@ -41,6 +41,19 @@ check() {
       echo "drift: template feature ref $ref != $version" >&2; fail=1
     fi
   done < <(grep -rhoE "ghcr\.io/originaltrini0/devcontainers/(${FEATURE_NAMES}):[0-9]+\.[0-9]+\.[0-9]+" templates/ README.md || true)
+  # Lockfile keys get rewritten by the bump sed but digests/versions do not,
+  # so a stale lock silently installs an old feature build under the new ref
+  # (common:1.0.10 -> 1.0.0 bytes shipped the 2026-11 Kilo TLS outage). Each
+  # template lock must be re-run (devcontainer up) until it agrees.
+  for f in templates/*/.devcontainer/devcontainer-lock.json; do
+    [ -e "$f" ] || continue
+    bad="$(jq -r --arg v "$version" '.features | to_entries[]
+      | select(.value.version != $v or (.key | split(":") | last) != $v)
+      | " \(.key) recorded version \(.value.version)"' "$f")"
+    if [ -n "$bad" ]; then
+      echo "drift: $f is stale:$bad -- re-run 'devcontainer up' on the template" >&2; fail=1
+    fi
+  done
   if [ "$fail" = 0 ]; then
     echo "bump-version.sh: consistent at $version"
   fi
