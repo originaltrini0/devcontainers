@@ -19,6 +19,13 @@
   // Target must be ${containerWorkspaceFolder} (inside the container), never a
   // host path — ${localWorkspaceFolder} as a target is wrong in-container.
   "mounts": [
+    // Kilo Code configuration. Runs as root (remoteUser/containerUser), so the
+    // targets are /root, not /home/vscode, and no postCreateCommand chown chain
+    // is needed for the .local parents.
+    "source=${localEnv:HOME}/.config/kilo,target=/root/.config/kilo,type=bind,readonly",
+    // Kilo's data dir (kilo.db WAL, memory) lives in a named volume: SQLite
+    // corrupts on virtiofs binds, and the volume survives rebuilds.
+    "source=${localWorkspaceFolderBasename}-kilo-data,target=/root/.local/share/kilo,type=volume",
     "source=${localWorkspaceFolder}/.vault_pass,target=${containerWorkspaceFolder}/.vault_pass,type=bind",
     "source=${localWorkspaceFolder}/ssh.cfg,target=/root/.ssh/config,type=bind",
     "source=${localEnv:HOME}/.ssh/known_hosts,target=/root/.ssh/known_hosts,type=bind",
