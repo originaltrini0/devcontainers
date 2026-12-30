@@ -1,14 +1,14 @@
 {
   "features": {
     "ghcr.io/originaltrini0/devcontainers/cloud-tools:1.0.11": {
-      "version": "1.0.10",
-      "resolved": "ghcr.io/originaltrini0/devcontainers/cloud-tools@sha256:97079e95b01a4873928fb839126139e27bfd17610887b4be56dacf9aa0ca9aca",
-      "integrity": "sha256:97079e95b01a4873928fb839126139e27bfd17610887b4be56dacf9aa0ca9aca"
+      "version": "1.0.11",
+      "resolved": "ghcr.io/originaltrini0/devcontainers/cloud-tools@sha256:b932d6798052910a9be75a087bbdddd404e789a81cbf22da26f9e30005453c68",
+      "integrity": "sha256:b932d6798052910a9be75a087bbdddd404e789a81cbf22da26f9e30005453c68"
     },
     "ghcr.io/originaltrini0/devcontainers/common:1.0.11": {
-      "version": "1.0.10",
-      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:2bbf26cbe3289068f55623c9bc38fa099371a6ba81c343f0c2d544df32a0dffc",
-      "integrity": "sha256:2bbf26cbe3289068f55623c9bc38fa099371a6ba81c343f0c2d544df32a0dffc"
+      "version": "1.0.11",
+      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c",
+      "integrity": "sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c"
     }
   }
 }
