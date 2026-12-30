@@ -1,14 +1,14 @@
 {
   "features": {
-    "ghcr.io/originaltrini0/devcontainers/common:1.0.11": {
-      "version": "1.0.11",
-      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c",
-      "integrity": "sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c"
+    "ghcr.io/originaltrini0/devcontainers/common:1.0.12": {
+      "version": "1.0.12",
+      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:e5892193e2e73ad3ee434bac7424c863b4c21329e1f7ee64c6f5d291aebb7c74",
+      "integrity": "sha256:e5892193e2e73ad3ee434bac7424c863b4c21329e1f7ee64c6f5d291aebb7c74"
     },
-    "ghcr.io/originaltrini0/devcontainers/terraform-tools:1.0.11": {
-      "version": "1.0.11",
-      "resolved": "ghcr.io/originaltrini0/devcontainers/terraform-tools@sha256:efb7ee8132b45a61045470569acad82eced631d1999e72612705061cc609ae89",
-      "integrity": "sha256:efb7ee8132b45a61045470569acad82eced631d1999e72612705061cc609ae89"
+    "ghcr.io/originaltrini0/devcontainers/terraform-tools:1.0.12": {
+      "version": "1.0.12",
+      "resolved": "ghcr.io/originaltrini0/devcontainers/terraform-tools@sha256:725c1b0a05ee20c694d929b8c3c539dd7bf8d45604cc91a42aefa775cafc946b",
+      "integrity": "sha256:725c1b0a05ee20c694d929b8c3c539dd7bf8d45604cc91a42aefa775cafc946b"
     }
   }
 }

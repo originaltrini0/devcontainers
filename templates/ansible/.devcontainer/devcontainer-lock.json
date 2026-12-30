@@ -1,9 +1,9 @@
 {
   "features": {
-    "ghcr.io/originaltrini0/devcontainers/common:1.0.11": {
-      "version": "1.0.11",
-      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c",
-      "integrity": "sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c"
+    "ghcr.io/originaltrini0/devcontainers/common:1.0.12": {
+      "version": "1.0.12",
+      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:e5892193e2e73ad3ee434bac7424c863b4c21329e1f7ee64c6f5d291aebb7c74",
+      "integrity": "sha256:e5892193e2e73ad3ee434bac7424c863b4c21329e1f7ee64c6f5d291aebb7c74"
     }
   }
 }

@@ -1,14 +1,14 @@
 {
   "features": {
-    "ghcr.io/originaltrini0/devcontainers/common:1.0.11": {
-      "version": "1.0.11",
-      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c",
-      "integrity": "sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c"
+    "ghcr.io/originaltrini0/devcontainers/common:1.0.12": {
+      "version": "1.0.12",
+      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:e5892193e2e73ad3ee434bac7424c863b4c21329e1f7ee64c6f5d291aebb7c74",
+      "integrity": "sha256:e5892193e2e73ad3ee434bac7424c863b4c21329e1f7ee64c6f5d291aebb7c74"
     },
-    "ghcr.io/originaltrini0/devcontainers/docker-tools:1.0.11": {
-      "version": "1.0.11",
-      "resolved": "ghcr.io/originaltrini0/devcontainers/docker-tools@sha256:d01849b6adbaebc9397f2625d9780499f73669eb0667d92ca7c91a9119e3323e",
-      "integrity": "sha256:d01849b6adbaebc9397f2625d9780499f73669eb0667d92ca7c91a9119e3323e"
+    "ghcr.io/originaltrini0/devcontainers/docker-tools:1.0.12": {
+      "version": "1.0.12",
+      "resolved": "ghcr.io/originaltrini0/devcontainers/docker-tools@sha256:0a9cdbfa7ab59fab6361b24259ba0d1fb148edd1d8b8c7c2af620412413c4f1b",
+      "integrity": "sha256:0a9cdbfa7ab59fab6361b24259ba0d1fb148edd1d8b8c7c2af620412413c4f1b"
     }
   }
 }

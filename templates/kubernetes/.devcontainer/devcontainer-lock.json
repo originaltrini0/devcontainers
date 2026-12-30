@@ -1,14 +1,14 @@
 {
   "features": {
-    "ghcr.io/originaltrini0/devcontainers/common:1.0.11": {
-      "version": "1.0.11",
-      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c",
-      "integrity": "sha256:4817392c2f109f166c2415f0adca8d8300a89ebb1cbe7d6daa6843d9f360506c"
+    "ghcr.io/originaltrini0/devcontainers/common:1.0.12": {
+      "version": "1.0.12",
+      "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:e5892193e2e73ad3ee434bac7424c863b4c21329e1f7ee64c6f5d291aebb7c74",
+      "integrity": "sha256:e5892193e2e73ad3ee434bac7424c863b4c21329e1f7ee64c6f5d291aebb7c74"
     },
-    "ghcr.io/originaltrini0/devcontainers/k8s-tools:1.0.11": {
-      "version": "1.0.11",
-      "resolved": "ghcr.io/originaltrini0/devcontainers/k8s-tools@sha256:f6eb3dff61b19a0c5a1ada6a6164910fd0879b4572177ef945f9ca458d4912aa",
-      "integrity": "sha256:f6eb3dff61b19a0c5a1ada6a6164910fd0879b4572177ef945f9ca458d4912aa"
+    "ghcr.io/originaltrini0/devcontainers/k8s-tools:1.0.12": {
+      "version": "1.0.12",
+      "resolved": "ghcr.io/originaltrini0/devcontainers/k8s-tools@sha256:924732551732f500ecb82fcb097851b56e4d35ef786115c0f7ab215fb5cb5672",
+      "integrity": "sha256:924732551732f500ecb82fcb097851b56e4d35ef786115c0f7ab215fb5cb5672"
     }
   }
 }
