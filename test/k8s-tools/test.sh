@@ -3,15 +3,18 @@ set -e
 
 source dev-container-features-test-lib
 
-KUBECTL_VERSION="${KUBECTL:-1.35.2}"
-TALOS_VERSION="${TALOSCTL:-1.13.2}"
-FLUX_VERSION="${FLUX:-2.10.0}"
-HELM_VERSION="${HELM:-3.22.1}"
+# Fallbacks must mirror the manifest defaults: the features test container has
+# no access to src/, so these literals are the only pin the test can assert
+# when no option env is injected (bump-version.sh --check enforces agreement).
+KUBECTL_VERSION="${KUBECTL:-1.36.8}"
+TALOS_VERSION="${TALOSCTL:-1.15.0}"
+FLUX_VERSION="${FLUX:-2.10.2}"
+HELM_VERSION="${HELM:-4.3.3}"
 KUSTOMIZE_VERSION="${KUSTOMIZE:-5.8.3}"
 SOPS_VERSION="${SOPS:-3.13.3}"
-AGE_VERSION="${AGE:-1.3.2}"
+AGE_VERSION="${AGE:-1.4.0}"
 CILIUM_VERSION="${CILIUM:-0.20.3}"
-YQ_VERSION="${YQ:-v4.54.3}"
+YQ_VERSION="${YQ:-v4.55.1}"
 STEP_VERSION="${STEP:-none}"
 
 # Here-string match, never a pipe: `cmd | grep -q` races SIGPIPE against the
@@ -19,7 +22,7 @@ STEP_VERSION="${STEP:-none}"
 
 check "kubectl is pinned" bash -c "grep -qF 'v${KUBECTL_VERSION}' <<< \"\$(kubectl version --client 2>&1)\""
 check "talosctl is pinned" bash -c "grep -qF '${TALOS_VERSION}' <<< \"\$(talosctl version --client 2>&1)\""
-# flux prints `flux version 2.10.0` — no leading v in its output.
+# flux prints `flux version <x.y.z>` — no leading v in its output.
 check "flux is pinned" bash -c "grep -qF '${FLUX_VERSION}' <<< \"\$(flux --version 2>&1)\""
 check "helm is pinned" bash -c "grep -qF 'v${HELM_VERSION}' <<< \"\$(helm version --short 2>&1)\""
 check "kustomize is pinned" bash -c "grep -qF 'v${KUSTOMIZE_VERSION}' <<< \"\$(kustomize version 2>&1)\""

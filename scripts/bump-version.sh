@@ -116,6 +116,18 @@ check_pins() {
       if [ "$default" != "$fallback" ]; then
         echo "drift: $f option $key default $default != installer fallback $fallback" >&2; fail=1
       fi
+      # Same agreement is required in the feature test's hardcoded fallbacks:
+      # the test container has no src/ access, so its literals are the only
+      # pin when no option env is injected.
+      [ -e "test/${name}/test.sh" ] || continue
+      ukey="$(printf '%s' "$key" | tr '[:lower:]' '[:upper:]')"
+      tline="$(grep -m1 -E "\\$\{${ukey}:-" "test/${name}/test.sh" || true)"
+      [ -n "$tline" ] || continue
+      tfallback="${tline#*:-}"
+      tfallback="${tfallback%%\}*}"
+      if [ "$default" != "$tfallback" ]; then
+        echo "drift: test/${name}/test.sh ${ukey} fallback $tfallback != manifest default $default" >&2; fail=1
+      fi
     done < <(jq -r '.options // {} | to_entries[]
       | select(.value | type == "object") | [.key, .value.default // ""] | @tsv' "$f")
   done
