@@ -98,6 +98,27 @@ check_pins() {
       echo "drift: template feature ref $ref != feature version $VERSION" >&2; fail=1
     fi
   done < <(grep -rhoE --exclude=devcontainer-lock.json "ghcr\.io/originaltrini0/devcontainers/(${FEATURE_RE}):[0-9]+\.[0-9]+\.[0-9]+" templates/ README.md || true)
+  # Manifest option defaults must equal the installer's own :- fallbacks.
+  # The devcontainer CLI materializes these defaults into OPTIONS, and
+  # option_value prefers OPTIONS over the fallback — stale defaults silently
+  # reinstall old binaries no matter what install.sh pins (k8s-tools 1.0.11).
+  local script
+  for f in src/*/devcontainer-feature.json; do
+    name="$(basename "$(dirname "$f")")"
+    script="scripts/install-${name}.sh"
+    [ -e "$script" ] || script="scripts/install-${name}-tools.sh"
+    [ -e "$script" ] || continue
+    while IFS=$'\t' read -r key default; do
+      line="$(grep -m1 -E "option_value \"\\\$opts\" ${key} \"\\\$\{[A-Z_]+:-" "$script" || true)"
+      [ -n "$line" ] || continue
+      fallback="${line#*:-}"
+      fallback="${fallback%%\}*}"
+      if [ "$default" != "$fallback" ]; then
+        echo "drift: $f option $key default $default != installer fallback $fallback" >&2; fail=1
+      fi
+    done < <(jq -r '.options // {} | to_entries[]
+      | select(.value | type == "object") | [.key, .value.default // ""] | @tsv' "$f")
+  done
   return "$fail"
 }
 
