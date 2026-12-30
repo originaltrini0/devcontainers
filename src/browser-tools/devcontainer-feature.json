@@ -1,6 +1,6 @@
 {
   "id": "browser-tools",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "name": "Browser tools (Chrome)",
   "description": "Google Chrome from Google's signed apt repo for Kilo Code browser automation, resolved to the current stable at build time by default (chrome: 'latest'), so repo rollovers no longer break builds; an exact four-part pin still fails closed if Google has pulled it. Kilo's Playwright backend launches the system Chrome channel (/opt/google/chrome/chrome). Chrome plus its library deps is a few hundred MB; installs the deps Playwright's own Chromium fallback needs too. Debian/Ubuntu only (fails closed on Fedora). Headless needs no container flags, but default launches run with Chrome's sandbox disabled (Playwright chromiumSandbox default): a exploited page has the container user's full access. For the real sandbox add --cap-add=SYS_ADMIN; it is not enabled by default.",
   "options": {

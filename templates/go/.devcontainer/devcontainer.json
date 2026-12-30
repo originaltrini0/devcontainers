@@ -1,8 +1,8 @@
 {
   "name": "go",
-  "image": "ghcr.io/originaltrini0/devcontainers/go:1.0.11",
+  "image": "ghcr.io/originaltrini0/devcontainers/go:1.0.12",
   "features": {
-    "ghcr.io/originaltrini0/devcontainers/common:1.0.11": {}
+    "ghcr.io/originaltrini0/devcontainers/common:1.0.12": {}
   },
   "remoteUser": "vscode",
   "containerEnv": {
