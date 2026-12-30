@@ -8,15 +8,15 @@ set -euo pipefail
 
 opts="${OPTIONS:-}"
 ARCH="$(detect_arch)"
-KUBECTL_VERSION="$(option_value "$opts" kubectl "${KUBECTL_VERSION:-1.35.2}")"
-TALOS_VERSION="$(option_value "$opts" talosctl "${TALOS_VERSION:-1.13.2}")"
-FLUX_VERSION="$(option_value "$opts" flux "${FLUX_VERSION:-2.10.0}")"
-HELM_VERSION="$(option_value "$opts" helm "${HELM_VERSION:-3.22.1}")"
+KUBECTL_VERSION="$(option_value "$opts" kubectl "${KUBECTL_VERSION:-1.36.8}")"
+TALOS_VERSION="$(option_value "$opts" talosctl "${TALOS_VERSION:-1.15.0}")"
+FLUX_VERSION="$(option_value "$opts" flux "${FLUX_VERSION:-2.10.2}")"
+HELM_VERSION="$(option_value "$opts" helm "${HELM_VERSION:-4.3.3}")"
 KUSTOMIZE_VERSION="$(option_value "$opts" kustomize "${KUSTOMIZE_VERSION:-5.8.3}")"
 SOPS_VERSION="$(option_value "$opts" sops "${SOPS_VERSION:-3.13.3}")"
-AGE_VERSION="$(option_value "$opts" age "${AGE_VERSION:-1.3.2}")"
+AGE_VERSION="$(option_value "$opts" age "${AGE_VERSION:-1.4.0}")"
 CILIUM_VERSION="$(option_value "$opts" cilium "${CILIUM_VERSION:-0.20.3}")"
-YQ_VERSION="$(option_value "$opts" yq "${YQ_VERSION:-v4.54.3}")"
+YQ_VERSION="$(option_value "$opts" yq "${YQ_VERSION:-v4.55.1}")"
 STEP_VERSION="$(option_value "$opts" step "${STEP_VERSION:-none}")"
 
 download_file "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl" \

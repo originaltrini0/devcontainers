@@ -1,11 +1,11 @@
 {
   "features": {
-    "ghcr.io/originaltrini0/devcontainers/common:1.0.10": {
+    "ghcr.io/originaltrini0/devcontainers/common:1.0.11": {
       "version": "1.0.10",
       "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:2bbf26cbe3289068f55623c9bc38fa099371a6ba81c343f0c2d544df32a0dffc",
       "integrity": "sha256:2bbf26cbe3289068f55623c9bc38fa099371a6ba81c343f0c2d544df32a0dffc"
     },
-    "ghcr.io/originaltrini0/devcontainers/terraform-tools:1.0.10": {
+    "ghcr.io/originaltrini0/devcontainers/terraform-tools:1.0.11": {
       "version": "1.0.10",
       "resolved": "ghcr.io/originaltrini0/devcontainers/terraform-tools@sha256:f6150b1066d16cdd5de5a582c764e5ec5b2fca6c99246dc2d9bc18bc33f2b540",
       "integrity": "sha256:f6150b1066d16cdd5de5a582c764e5ec5b2fca6c99246dc2d9bc18bc33f2b540"

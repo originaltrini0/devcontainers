@@ -141,7 +141,7 @@ stable. Projects that use browser automation opt in with one line in
 `devcontainer.json` features:
 
 ```jsonc
-"ghcr.io/originaltrini0/devcontainers/browser-tools:1.0.10": {}
+"ghcr.io/originaltrini0/devcontainers/browser-tools:1.0.11": {}
 ```
 
 - **Only option: `chrome`** — `latest` (default) installs whatever
@@ -176,18 +176,56 @@ stable. Projects that use browser automation opt in with one line in
   opt-in per project; the combination is feature-test covered on a bare base,
   not via a template.
 
+## SSH keys (FIDO2 resident keys)
+
+Every template forwards the **host** SSH agent and mounts `~/.ssh` read-only, so
+keys never enter the container:
+
+```jsonc
+"containerEnv": { "SSH_AUTH_SOCK": "/run/host-services/ssh-auth.sock" },
+"mounts": [
+  "source=/run/host-services/ssh-auth.sock,target=/run/host-services/ssh-auth.sock,type=bind",
+  "source=${localEnv:HOME}/.ssh,target=/home/vscode/.ssh,type=bind,readonly"
+]
+```
+
+Resident keys (`ssh-keygen -t ed25519-sk -O resident`) keep their private key on
+the YubiKey and are non-exportable, so they cannot be copied in — the forwarded
+agent is the only way to sign. The read-only `~/.ssh` mount supplies
+`config`/`known_hosts` only; the `id_ed25519_sk_rk` stub there is inert without
+the token.
+
+Load the key into the host agent before opening the container. This machine's
+default `ssh-add` is **Homebrew's OpenSSH** (`/opt/homebrew/bin/ssh-add`), where
+`-K` means *load resident keys from a FIDO authenticator* — not Apple's keychain
+flag:
+
+```bash
+ssh-add -K                      # load resident keys off the token; touch the YubiKey
+ssh-add ~/.ssh/id_ed25519_sk_rk # or point at the stub file
+```
+
+Verify inside the container: `ssh-add -l` lists the `sk-*` key and
+`ssh -T [EMAIL]` signs (touch the YubiKey). The socket must exist at
+container create time — `/run/host-services/ssh-auth.sock` is a Docker Desktop
+path; on Colima/rootless Docker override the mount source (same pattern as the
+non-default `docker.sock` in *Docker model*). The `ansible` template is the
+exception: it runs as `root` and mounts specific key files instead of forwarding
+the agent, so resident keys need the same `SSH_AUTH_SOCK` + socket-mount pair
+added there.
+
 ## Current pins
 
 | Stack | Image / base | Features (defaults) |
 |-------|--------------|---------------------|
-| Python | `ghcr.io/originaltrini0/devcontainers/python:1.0.10` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10` — gh 2.104.0, glab 1.130.0, node 26.13.1; image: uv 0.13.8, ruff 0.17.5, pytest 9.2.0 |
-| Go | `ghcr.io/originaltrini0/devcontainers/go:1.0.10` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`; image: gopls v0.24.0, dlv v1.27.2, staticcheck v0.8.2, gofumpt v0.12.0, goimports v0.52.0, govulncheck v1.9.0, gotest v0.0.7, air v1.67.4, golangci-lint 2.15.0 |
-| Kubernetes | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`, `ghcr.io/originaltrini0/devcontainers/k8s-tools:1.0.10` — kubectl 1.35.2, talosctl 1.13.2, flux 2.10.0, helm 3.22.1, kustomize 5.8.3, sops 3.13.3, age 1.3.2, cilium 0.20.3, yq v4.54.3, step `none` (opt-in) |
-| Ansible | `ghcr.io/ansible/community-ansible-dev-tools:v26.4.4` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10` |
-| Terraform / OpenTofu | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`, `ghcr.io/originaltrini0/devcontainers/terraform-tools:1.0.10` — flavor `terraform` v1.17.2 (alt: `tofu` 1.13.9), tflint 0.66.0, terraform-docs 0.25.1, terraform-ls 0.39.1, trivy 0.76.2, pre-commit 4.7.0. |
-| Cloud CLI | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`, `ghcr.io/originaltrini0/devcontainers/cloud-tools:1.0.10` — aws 2.40.3, az 2.92.0, pwsh 7.7.0, gcloud 593.0.0 (apt soft-match, manual pin — no releases feed). Composable with any stack; compose with `terraform-tools` for cloud infra roots. Mount cloud credentials read-only or use container-local config dirs — never a read-write host cloud config. |
-| Docker (opt-in) | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.10`, `ghcr.io/originaltrini0/devcontainers/docker-tools:1.0.10` — docker 29.10.0 (static client, manual pin — tgz has no upstream checksum), compose 5.8.0, buildx 0.39.0. Self-mounts the host socket (DooD); see *Docker model*. Publishes with the next release tag. |
-| Browser (opt-in) | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/browser-tools:1.0.10` — google-chrome-stable `latest` (current stable resolved from Google's signed apt repo at build time; exact four-part pin optional, fails closed when pulled; `none` skips). Debian/Ubuntu only; see *Browser tools*. Publishes with the next release tag. |
+| Python | `ghcr.io/originaltrini0/devcontainers/python:1.0.11` | `ghcr.io/originaltrini0/devcontainers/common:1.0.11` — gh 2.104.0, glab 1.130.0, node 26.13.1; image: uv 0.13.8, ruff 0.17.5, pytest 9.2.0 |
+| Go | `ghcr.io/originaltrini0/devcontainers/go:1.0.11` | `ghcr.io/originaltrini0/devcontainers/common:1.0.11`; image: gopls v0.24.0, dlv v1.27.2, staticcheck v0.8.2, gofumpt v0.12.0, goimports v0.52.0, govulncheck v1.9.0, gotest v0.0.7, air v1.67.4, golangci-lint 2.15.0 |
+| Kubernetes | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.11`, `ghcr.io/originaltrini0/devcontainers/k8s-tools:1.0.11` — kubectl 1.35.2, talosctl 1.13.2, flux 2.10.0, helm 3.22.1, kustomize 5.8.3, sops 3.13.3, age 1.3.2, cilium 0.20.3, yq v4.54.3, step `none` (opt-in) |
+| Ansible | `ghcr.io/ansible/community-ansible-dev-tools:v26.4.4` | `ghcr.io/originaltrini0/devcontainers/common:1.0.11` |
+| Terraform / OpenTofu | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.11`, `ghcr.io/originaltrini0/devcontainers/terraform-tools:1.0.11` — flavor `terraform` v1.17.2 (alt: `tofu` 1.13.9), tflint 0.66.0, terraform-docs 0.25.1, terraform-ls 0.39.1, trivy 0.76.2, pre-commit 4.7.0. |
+| Cloud CLI | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.11`, `ghcr.io/originaltrini0/devcontainers/cloud-tools:1.0.11` — aws 2.40.3, az 2.92.0, pwsh 7.7.0, gcloud 593.0.0 (apt soft-match, manual pin — no releases feed). Composable with any stack; compose with `terraform-tools` for cloud infra roots. Mount cloud credentials read-only or use container-local config dirs — never a read-write host cloud config. |
+| Docker (opt-in) | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/common:1.0.11`, `ghcr.io/originaltrini0/devcontainers/docker-tools:1.0.11` — docker 29.10.0 (static client, manual pin — tgz has no upstream checksum), compose 5.8.0, buildx 0.39.0. Self-mounts the host socket (DooD); see *Docker model*. Publishes with the next release tag. |
+| Browser (opt-in) | `mcr.microsoft.com/devcontainers/base:ubuntu` | `ghcr.io/originaltrini0/devcontainers/browser-tools:1.0.11` — google-chrome-stable `latest` (current stable resolved from Google's signed apt repo at build time; exact four-part pin optional, fails closed when pulled; `none` skips). Debian/Ubuntu only; see *Browser tools*. Publishes with the next release tag. |
 
 `1.0.1`/`1.0.2` changed no Dockerfiles: the images are content-identical to
 the multi-arch `v1.0.0` CI release (the `1.0.2` tags alias its manifest

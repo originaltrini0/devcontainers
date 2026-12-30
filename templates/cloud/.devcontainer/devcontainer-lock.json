@@ -1,11 +1,11 @@
 {
   "features": {
-    "ghcr.io/originaltrini0/devcontainers/cloud-tools:1.0.10": {
+    "ghcr.io/originaltrini0/devcontainers/cloud-tools:1.0.11": {
       "version": "1.0.10",
       "resolved": "ghcr.io/originaltrini0/devcontainers/cloud-tools@sha256:97079e95b01a4873928fb839126139e27bfd17610887b4be56dacf9aa0ca9aca",
       "integrity": "sha256:97079e95b01a4873928fb839126139e27bfd17610887b4be56dacf9aa0ca9aca"
     },
-    "ghcr.io/originaltrini0/devcontainers/common:1.0.10": {
+    "ghcr.io/originaltrini0/devcontainers/common:1.0.11": {
       "version": "1.0.10",
       "resolved": "ghcr.io/originaltrini0/devcontainers/common@sha256:2bbf26cbe3289068f55623c9bc38fa099371a6ba81c343f0c2d544df32a0dffc",
       "integrity": "sha256:2bbf26cbe3289068f55623c9bc38fa099371a6ba81c343f0c2d544df32a0dffc"
