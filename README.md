@@ -70,6 +70,11 @@ Image builds must use the **repo root** as build context
   `latest` are convenience aliases only.
 - Commit the generated `devcontainer-lock.json` per project. Rollback is
   reverting the exact tag plus the lockfile.
+- Template lockfiles in this repo are refreshed by CI after each release
+  (`--lock-fix`): their keys may lag the release line by one publish cycle,
+  and `bump-version.sh --check` fails unless every recorded digest is the
+  registry manifest digest for its exact key. Never hand-edit a template
+  lock or run `devcontainer up` on one before tagging.
 - `scripts/bump-version.sh` (Phase 4) updates image tags, feature versions and
   this README together.
 
@@ -368,9 +373,14 @@ PNG screenshots with no sandbox or `/dev/shm` errors.
 
 - `scripts/bump-version.sh X.Y.Z` rewrites every owned ref
   (`ghcr.io/originaltrini0/devcontainers/<feature|image>:X.Y.Z` — feature
-  names are derived from `ls src`, so a new feature needs no edit here) in
-  feature manifests, template refs and this README in one step; `--check` is
-  the CI consistency gate. Tool pins are not touched — Renovate owns those.
+  names are derived from `src/*/devcontainer-feature.json`, so a new feature
+  needs no edit here) in feature manifests, template refs and this README in
+  one step. Lockfiles are deliberately **not** touched by the bump — CI
+  refreshes them post-publish. `--check` is the CI consistency gate (pin
+  agreement plus lock-digest truth against the registry); `--check-pins` /
+  `--check-locks` run each half alone, and `--lock-fix` rewrites template
+  locks from the published manifests. Tool pins are not touched — Renovate
+  owns those.
 
 ### Base images
 
@@ -407,12 +417,15 @@ PNG screenshots with no sandbox or `/dev/shm` errors.
 - GHCR package visibility: **public** (chosen) — images and features contain no
   secrets, and public packages pull on any machine without `docker login`.
 - Publishing uses `GITHUB_TOKEN` in CI (`packages: write`); no long-lived PAT.
-  Local publishing needs a **classic PAT with `write:packages`** (+ `repo`, the
-  package links to the private repo): the `packages` scope cannot be added to
-  the gh CLI token (`gh auth refresh -s packages` fails `invalid_scope`). Use it
-  directly with `docker login ghcr.io -u gerard-samuel --password-stdin`; image
-  pushes and `devcontainer features publish` both use Docker's stored
-  credentials. `originaltrini0` is an organization owned by `gerard-samuel`.
+  Local publishing needs a token with `write:packages`: if `gh auth status`
+  already lists that scope, `gh auth token | docker login ghcr.io
+  -u <username> --password-stdin` is sufficient — this exact path published
+  the 1.0.11 feature collection from a laptop. Otherwise mint a **classic PAT
+  with `write:packages`** (+ `repo`, the package links to the private repo);
+  the scope cannot be added to the default gh OAuth token
+  (`gh auth refresh -s packages` fails `invalid_scope`). Image pushes and
+  `devcontainer features publish` both use Docker's stored credentials.
+  `originaltrini0` is an organization owned by `gerard-samuel`.
 
 ## Release checklist
 
@@ -421,20 +434,25 @@ PNG screenshots with no sandbox or `/dev/shm` errors.
 3. Release workflow pushes one multi-arch build per image as manifest lists
    (`X.Y.Z` / `X` / `X.Y` / `latest`) via the shared BuildKit worker and
    publishes the feature collection (`devcontainer features publish src`);
-   never re-issue an already-published feature version.
+   never re-issue an already-published feature version. A `lockfiles` job then
+   runs `bump-version.sh --lock-fix`, self-verifies with `--check-locks`, and
+   commits the refreshed template locks to `main` (`chore(release)`) — no
+   manual `devcontainer up` on this repo's templates.
 4. First release of a new package (`go`, `k8s-tools`, `terraform-tools`,
    `docker-tools`): toggle its GHCR package
    visibility to public in org settings — workflow-created packages default to
    private (`validate-projects.sh` reports `MISS` for a pinned tag until the
    toggle lands).
-5. Projects bump exact pins via Renovate; commit refreshed lockfiles.
+5. Projects bump exact pins manually (our own tags are Renovate-excluded, see
+   *Refreshing projects after a release*); commit refreshed lockfiles.
 6. Rollback: revert the exact tag + lockfile, redeploy the container.
 
 ## Release and CI
 
 - **CI on PRs and pushes to `main`** (`.github/workflows/ci.yml`):
   `scripts/sync-features.sh --check` gates feature src/ drift and
-  `scripts/bump-version.sh --check` gates version consistency. Image builds
+  `scripts/bump-version.sh --check` gates version consistency plus template
+  lock digests against the registry. Image builds
   (`python`, `go`) run on ARC self-hosted runners (`github-runner-scale-set`)
   against the shared remote BuildKit worker `buildkitd-github`
   (`.github/actions/buildkit-builder`) — those pods have no Docker daemon, so
@@ -451,8 +469,8 @@ PNG screenshots with no sandbox or `/dev/shm` errors.
   `bump-version.sh`.
 - **Smoke** (`.github/workflows/smoke.yml`, scheduled + manual): re-pulls the
   exact pinned published tags, asserts the canonical tool versions and the
-  multi-arch manifest. It fails by design until the first multi-arch release
-  replaces the current arm64-only `python:1.0.0`.
+  multi-arch manifest (multi-arch since the first `buildkitd-github` release;
+  `python:1.0.11` carries `linux/amd64` + `linux/arm64`).
 - **Required checks**: the job set is `sync-features`,
   `version-consistency`, `validate-refs`, `images (*)`, `features (*)`,
   `templates (*)`. GitHub refuses branch protection on free-plan private
