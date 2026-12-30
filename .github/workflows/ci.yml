@@ -22,9 +22,17 @@ jobs:
 
   version-consistency:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@v4
-      - name: Feature versions and template refs agree
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Feature versions, template refs, and lock digests agree
         run: bash scripts/bump-version.sh --check
 
   # Image builds run on ARC ephemeral runners against the shared

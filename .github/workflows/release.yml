@@ -42,7 +42,13 @@ jobs:
             jq -e --arg v "$version" '.version == $v' "$f" > /dev/null \
               || { echo "$f is not version $version"; exit 1; }
           done
-      - name: Repo-wide pin consistency (templates, README, features)
+      - name: Authenticate registry reads (packages may be private until toggled)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Repo-wide pin consistency + lock digests
         run: bash scripts/bump-version.sh --check
 
   images:
@@ -112,3 +118,52 @@ jobs:
         run: >-
           devcontainer features publish src
           --registry ghcr.io --namespace originaltrini0/devcontainers
+
+  # Once the tags exist, point the template lockfiles at the digests CI just
+  # published. Re-keyed from each template's effective refs (deterministic
+  # registry lookup, no devcontainer builds), so it cannot race the
+  # chicken-and-egg of the tag-time gate in meta. Pushes back to main;
+  # --lock-fix and --check-locks fail closed, and the push rebases + retries.
+  lockfiles:
+    needs: [meta, features]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @devcontainers/cli
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Refresh template lockfiles to published digests
+        run: bash scripts/bump-version.sh --lock-fix
+      - name: Verify refreshed lockfiles
+        run: bash scripts/bump-version.sh --check-locks
+      - name: Commit refreshed lockfiles
+        run: |
+          set -euo pipefail
+          pathspec='templates/*/.devcontainer/devcontainer-lock.json'
+          if [ -z "$(git status --porcelain -- "$pathspec")" ]; then
+            echo "Lockfiles already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$pathspec"
+          git commit -m "chore(release): refresh devcontainer lockfiles to ${{ needs.meta.outputs.version }}"
+          # A concurrent push to main would reject a plain push; rebase and
+          # retry so the digest refresh is never silently dropped.
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main
+          done
+          echo "Could not push refreshed lockfiles after 3 rebases." >&2
+          exit 1
